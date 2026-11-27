@@ -1,0 +1,45 @@
+# Nintendo ROMs and anything extracted from them
+*.z64
+*.v64
+*.n64
+baserom.*
+build/
+**/build/
+*.inc.c
+*.png
+*.aiff
+*.aifc
+*.m64
+*.table
+*.skybox
+*.bin
+*.raw
+*.gftex
+*.pal
+
+# Build outputs and host binaries
+*.exe
+!bin/python3.exe
+*.o
+*.a
+*.so
+*.dll
+*.log
+tools/ido5.3_compiler/
+android/game/android/
+android/project/libs/
+android/project/obj/
+android/apk/
+android/sm64-unsigned.apk
+android/sm64-aligned.apk
+sm64-port-arm64.apk
+SM64-Windows-Release.zip
+release-stage/
+
+# Local config / saves / keys / screenshots
+sm64config.txt
+sm64_save_file.bin
+*.jks
+*.keystore
+shot_*.png
+screenshot*.png

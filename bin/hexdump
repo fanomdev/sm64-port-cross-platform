@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+# Minimal stand-in for the one hexdump invocation the SM64 Makefile uses:
+#   hexdump -v -e '1/1 "0x%X,"' FILE
+import sys
+
+args = sys.argv[1:]
+files = []
+i = 0
+while i < len(args):
+    if args[i] == '-v':
+        i += 1
+    elif args[i] == '-e':
+        i += 2
+    else:
+        files.append(args[i])
+        i += 1
+
+with open(files[0], 'rb') as f:
+    sys.stdout.write(''.join('0x%X,' % b for b in f.read()))
