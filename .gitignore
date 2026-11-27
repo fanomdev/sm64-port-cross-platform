@@ -33,6 +33,9 @@ android/project/obj/
 android/apk/
 android/sm64-unsigned.apk
 android/sm64-aligned.apk
+android/fixed-unsigned.apk
+android/fixed-aligned.apk
+release/win-stage/
 sm64-port-arm64.apk
 SM64-Windows-Release.zip
 release-stage/
