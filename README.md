@@ -1,7 +1,12 @@
 # Super Mario 64 — native Windows port
 
-Build status: Windows x64 build succeeds and runs. This folder currently has
-**no Android project** — see "Android status" at the bottom.
+Build status: Windows x64 build and native ARM64 Android APK both build. See
+the Windows, Android and testing sections below.
+
+## Author / contact
+
+- GitHub: https://github.com/fanomdev
+- LinkedIn: https://www.linkedin.com/in/fanom-r7-0ba76b452/
 
 ## Scope
 
