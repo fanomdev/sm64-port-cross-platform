@@ -42,6 +42,15 @@ Windows build still succeeds after adding the Android subtree (`android/` is
 not part of the Windows make file list). Tab/F1 settings hotkey and key
 remapping were verified on the Windows executable.
 
+### v1.0.1 startup-fix rebuild
+
+| # | Test | Result | Evidence |
+|---|------|--------|----------|
+| 25 | Android DEX/resources rebuilt from source | PASS | aapt2 compile/link + javac + d8 produced `classes.dex` 82,892 bytes and `resources.apk` 33,249 bytes |
+| 26 | App icon | PASS | `aapt dump badging` lists `application-icon-160/240/320/480/640` and label `SM64 Port` |
+| 27 | Rebuilt APK | PASS | 6,689,688 bytes, only `arm64-v8a` native libs, zipalign 16384, apksigner v1/v2/v3 verified |
+| 28 | On-device startup after fix | NOT TESTED (user reported v1.0.0 crash; needs retest) |
+
 Remaining risks: 64-bit-only Windows build; Android build verified only by
 compiler + signer, not on hardware; touch-control customization, graphics
 presets and in-game gamepad remapping are not implemented.
