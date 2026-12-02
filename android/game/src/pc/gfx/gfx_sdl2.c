@@ -164,9 +164,16 @@ int test_vsync(void) {
      * I think vsync does kind of work but not half-vsync and stuff like that.
      * Let's try to render multiple times if neccessary to lower the framerate.
      * I don't think this is a great solution but it works.*/
+#ifdef __ANDROID__
+    // Draw once per game tick. The desktop trick of drawing the same list
+    // multiple times to slow the game down multiplies GPU work on phones.
+    render_multiplier = 1;
+#else
     render_multiplier = (average + 15) / 30;
     if (render_multiplier == 0)
         render_multiplier = 1;
+#endif
+    (void)average;
 #endif
 }
 
@@ -356,17 +363,23 @@ static void sync_framerate_with_timer(void) {
     // Number of milliseconds a frame should take (30 fps)
     const Uint32 FRAME_TIME = 1000 / 30;
     static Uint32 last_time;
-    Uint32 elapsed = SDL_GetTicks() - last_time;
+    Uint32 now = SDL_GetTicks();
+    Uint32 elapsed = now - last_time;
 
     if (elapsed < FRAME_TIME)
         SDL_Delay(FRAME_TIME - elapsed);
-    last_time += FRAME_TIME;
+    last_time = SDL_GetTicks();
 }
 
 static void gfx_sdl_swap_buffers_begin(void) {
+#ifdef __ANDROID__
+    // SM64 runs at 30 FPS. Pace the game loop instead of rendering extra frames.
+    sync_framerate_with_timer();
+#else
     if (!vsync_enabled) {
         sync_framerate_with_timer();
     }
+#endif
 
     SDL_GL_SwapWindow(wnd);
 }

@@ -112,6 +112,11 @@ Emulator verification: app launches, title screen renders, touch START enters
 gameplay, touch controls and audio initialize, no crashes. `build-android.ps1`
 reproduces this build.
 
+v1.0.3 fixes phone lag: the Android SDL layer was redrawing each game tick 2–3
+times (`render_multiplier`) at full native resolution. It now draws once and
+paces the loop to SM64's native 30 FPS, halving GPU work. Decompilation itself
+does not change game speed; the slowdown was in the platform layer.
+
 ### Testing limitation
 
 The APK was built and `apksigner verify` passed (v1/v2/v3 schemes). No Android

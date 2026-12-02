@@ -67,6 +67,22 @@ START button enters gameplay, touch controls overlay visible, audio players
 initialize, no FATAL/SIGSEGV in logcat. Screenshots:
 `android-emulator-shot.png`, `android-emulator-shot2.png`.
 
+### v1.0.3 — performance fix
+
+Cause found in the Android SDL layer, not the decompiled game: `test_vsync()`
+set `render_multiplier` to 2–3 on phones, so every game tick redrew the same
+display list 2–3 times at full native resolution. That multiplied GPU work
+while SM64 only needs 30 FPS.
+
+Fix: on Android, `render_multiplier = 1` and `sync_framerate_with_timer()`
+paces the loop to 30 FPS; the timer now resets correctly instead of drifting.
+A half-resolution window was tried and reverted because SDL on Android
+letterboxes instead of scaling it.
+
+Emulator verification: full-screen title screen and gameplay still render,
+touch input works, app stays alive, no crash. Expected GPU work is halved
+(one render per 30 FPS tick instead of 2–3). Physical-device FPS not measured.
+
 Remaining risks: ARM64 build is compile+signature verified; on-device ARM64
 run still unverified. Touch-control customization, graphics presets and
 in-game gamepad remapping are not implemented.
