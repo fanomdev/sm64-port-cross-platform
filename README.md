@@ -224,7 +224,11 @@ Full details in [`TEST_REPORT.md`](TEST_REPORT.md).
 
 ## Credits
 
-Built from the reverse-engineered [`sm64-port/sm64-port`](https://github.com/sm64-port/sm64-port) decompilation.
-Android platform layer derived from the open-source
+Port built by **fanomdev** from the community [`sm64-port/sm64-port`](https://github.com/sm64-port/sm64-port)
+decompilation. The project owner supplied the legally owned Super Mario 64 (USA) ROM that makes the
+build possible. The Android platform layer is derived from the open-source
 [`VDavid003/sm64-port-android-base`](https://github.com/VDavid003/sm64-port-android-base) SDL2/GLES work.
-Super Mario 64 and all associated assets are © Nintendo. No Nintendo assets are redistributed here.
+
+Original reverse engineering of Super Mario 64's source code was done by the `sm64-port`/decomp community —
+that work is the game core here; it was not written from scratch for this project. Super Mario 64 and all
+associated assets are © Nintendo. No Nintendo assets are redistributed in this repository.
