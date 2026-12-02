@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-label="Project architecture diagram">
+  <defs>
+    <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2a55"/><stop offset="1" stop-color="#122042"/>
+    </linearGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123a5c"/><stop offset="1" stop-color="#0d2942"/>
+    </linearGradient>
+    <linearGradient id="and" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17432f"/><stop offset="1" stop-color="#0f2e21"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#ffd447"/>
+    </marker>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="560" rx="16" fill="#0b1226"/>
+  <text x="36" y="44" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#fff">Architecture</text>
+  <text x="36" y="70" font-family="Arial, sans-serif" font-size="14" fill="#93a8d4">One decompiled game core, two thin platform layers. No engine rewrite.</text>
+
+  <!-- user ROM -->
+  <g filter="url(#sh)">
+    <rect x="36" y="110" width="210" height="76" rx="12" fill="#2a2140" stroke="#b58cff" stroke-opacity="0.6"/>
+    <text x="56" y="142" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#d9c6ff">Your own ROM</text>
+    <text x="56" y="166" font-family="monospace" font-size="12" fill="#a895c9">baserom.us.z64</text>
+  </g>
+  <path d="M246 148 H330" stroke="#ffd447" stroke-width="2" marker-end="url(#arrow)"/>
+  <g filter="url(#sh)">
+    <rect x="336" y="110" width="210" height="76" rx="12" fill="#2a2140" stroke="#b58cff" stroke-opacity="0.6"/>
+    <text x="356" y="142" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#d9c6ff">Asset extraction</text>
+    <text x="356" y="166" font-family="monospace" font-size="12" fill="#a895c9">extract_assets.py</text>
+  </g>
+  <path d="M546 148 H620" stroke="#ffd447" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- core -->
+  <g filter="url(#sh)">
+    <rect x="626" y="96" width="438" height="104" rx="14" fill="url(#core)" stroke="#6e8bd6" stroke-opacity="0.7"/>
+    <text x="650" y="128" font-family="Arial, sans-serif" font-size="17" font-weight="800" fill="#fff">Shared decompiled game core</text>
+    <text x="650" y="156" font-family="Arial, sans-serif" font-size="13" fill="#a8bde8">Physics · behaviors · levels · camera · objects</text>
+    <text x="650" y="180" font-family="Arial, sans-serif" font-size="13" fill="#a8bde8">Audio synthesis · saves · menus · 120 stars</text>
+  </g>
+
+  <path d="M845 200 V250" stroke="#ffd447" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M470 250 H845" stroke="#ffd447" stroke-width="2" fill="none"/>
+  <path d="M470 250 V290" stroke="#ffd447" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M845 250 V290" stroke="#ffd447" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- windows layer -->
+  <g filter="url(#sh)">
+    <rect x="230" y="296" width="480" height="216" rx="14" fill="url(#win)" stroke="#7fd4ff" stroke-opacity="0.5"/>
+    <text x="256" y="332" font-family="Arial, sans-serif" font-size="18" font-weight="800" fill="#cfeaff">Windows platform layer</text>
+    <text x="256" y="362" font-family="Arial, sans-serif" font-size="13" fill="#9dc4e0">Win32 native settings UI (Tab/F1) · ROM picker</text>
+    <text x="256" y="386" font-family="Arial, sans-serif" font-size="13" fill="#9dc4e0">Direct3D 11 renderer · XInput rumble + gamepad</text>
+    <text x="256" y="410" font-family="Arial, sans-serif" font-size="13" fill="#9dc4e0">Keyboard layout: WASD + arrows + Space/Shift</text>
+    <text x="256" y="434" font-family="Arial, sans-serif" font-size="13" fill="#9dc4e0">Config + saves next to executable</text>
+    <rect x="256" y="458" width="180" height="34" rx="8" fill="#0c2b45" stroke="#7fd4ff" stroke-opacity="0.4"/>
+    <text x="346" y="480" text-anchor="middle" font-family="monospace" font-size="13" fill="#bfe8ff">sm64.us.exe</text>
+  </g>
+
+  <!-- android layer -->
+  <g filter="url(#sh)">
+    <rect x="730" y="296" width="334" height="216" rx="14" fill="url(#and)" stroke="#9ee37d" stroke-opacity="0.5"/>
+    <text x="756" y="332" font-family="Arial, sans-serif" font-size="18" font-weight="800" fill="#d6f5c8">Android platform layer</text>
+    <text x="756" y="362" font-family="Arial, sans-serif" font-size="13" fill="#a9d89a">SDL2 + OpenGL ES 2 · NDK ARM64</text>
+    <text x="756" y="386" font-family="Arial, sans-serif" font-size="13" fill="#a9d89a">Multi-touch joystick + action buttons</text>
+    <text x="756" y="410" font-family="Arial, sans-serif" font-size="13" fill="#a9d89a">30 FPS pacing · one render per tick</text>
+    <text x="756" y="434" font-family="Arial, sans-serif" font-size="13" fill="#a9d89a">App-scoped saves · controller support</text>
+    <rect x="756" y="458" width="180" height="34" rx="8" fill="#123a26" stroke="#9ee37d" stroke-opacity="0.4"/>
+    <text x="846" y="480" text-anchor="middle" font-family="monospace" font-size="13" fill="#ccf2bd">sm64-port.apk</text>
+  </g>
+</svg>

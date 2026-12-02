@@ -8,6 +8,7 @@ build/
 *.inc.c
 *.png
 !android/app/res/mipmap-*/ic_launcher.png
+!docs/*.png
 *.aiff
 *.aifc
 *.m64

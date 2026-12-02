@@ -1,137 +1,230 @@
-# Super Mario 64 — native Windows port
+<p align="center">
+  <img src="docs/banner.svg" alt="Super Mario 64 cross-platform port" width="100%">
+</p>
 
-Build status: Windows x64 build succeeds and runs. This folder currently has
-**no Android project** — see "Android status" at the bottom.
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-x64-0078D6?logo=windows&amp;logoColor=white" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Android-ARM64-3DDC84?logo=android&amp;logoColor=white" alt="Android ARM64">
+  <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build passing">
+  <img src="https://img.shields.io/badge/release-v1.0.3-orange" alt="Release v1.0.3">
+  <img src="https://img.shields.io/badge/language-C%2FC%2B%2B-blue" alt="C and C++">
+</p>
 
-## Scope
+<p align="center">
+  <b>A genuine decompilation-based Super Mario 64 port.</b><br>
+  One shared game core. Two native platform layers. No emulation, no engine rewrite.
+</p>
 
-This repository is a Super Mario 64 port, not Mario Kart 64. The only game data supplied was `Super Mario 64 (USA).z64` (SHA-1 `9bef1128717f958171a4afac3ed78ee2bb4e86ce`). The native port is built from the public `sm64-port/sm64-port` decompilation using that ROM. Game assets are extracted from the ROM at build time; you must own a legal copy.
+<p align="center">
+  <a href="https://github.com/fanomdev/sm64-port-cross-platform"><b>Repository</b></a> ·
+  <a href="https://github.com/fanomdev/sm64-port-cross-platform/releases"><b>Releases &amp; binaries</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#testing"><b>Testing</b></a>
+</p>
 
-## What changed from upstream
+---
 
-- `Makefile`: `-march=native` → generic x86-64 (GCC 16 emitted a misaligned AVX store that crashed rendering).
-- `tools/armips.cpp`: added `<cstdint>` and wide Win32 API calls.
-- `src/pc/dlmalloc.c`: `MapViewOfFileNuma2` shim for newer MinGW headers.
-- `bin/python3.exe`, `bin/hexdump`: Windows build shims.
-- `build.ps1`: one-command rebuild.
-- `src/pc/settings_ui.c`, `settings_ui.h`: native Win32 settings window (ROM path, resolution presets, fullscreen, vibration, keyboard remapping, reset defaults). Dark themed UI. Opened with the **Tab** key from anywhere in the game (F1 also works).
-- `src/pc/configfile.*`: new settings `rom_path`, `window_width`, `window_height`, `vibration`; native PC keyboard defaults (WASD move, arrows for C buttons, Space jump, Shift crouch, Enter start, Ctrl Z, R).
-- `src/pc/pc_main.c`: requires the player to select their own USA ROM before the game starts; if none is configured, a native file-picker window asks for it.
-- `src/pc/gfx/gfx_dxgi.cpp`: settings hotkey, app icon, configurable startup resolution, live resolution/fullscreen apply.
-- `src/pc/ultra_reimplementation.c`: rumble forwarded to XInput, gated by the vibration setting; `ENABLE_RUMBLE` turned on for US build.
-- `sm64-icon.rc`, `assets/icon.ico`, `assets/icon.png`: star/"64" icon embedded in the exe.
+## Scope &amp; legal notice
 
-## Requirements (Windows)
+This repository is a **Super Mario 64** port, not Mario Kart 64. The game core comes from the public
+[`sm64-port/sm64-port`](https://github.com/sm64-port/sm64-port) decompilation. No Nintendo ROM, texture,
+sound, or other extracted asset is stored in git — assets are generated locally from a ROM **you supply**.
+Nintendo owns the game and its assets; use this only with a legally owned copy and in accordance with
+applicable law.
 
-- Windows 10/11 x64
-- Python 3.8+ (tested 3.14.4)
-- MinGW-w64 GCC (tested 16.2.0) + GNU make
-- Git for Windows / MSYS2-style Unix utilities (`sh`, `rm`, `cp`)
-- `baserom.us.z64` in the project root
+| | Detail |
+|---|---|
+| Source ROM | `Super Mario 64 (USA).z64` — SHA-1 `9bef1128717f958171a4afac3ed78ee2bb4e86ce` |
+| Game core | Decompiled C/C++, shared by both platforms |
+| Windows output | `sm64.us.exe` — native x64, Direct3D 11 |
+| Android output | `sm64-port-arm64.apk` — native ARM64, SDL2 + OpenGL ES 2 |
 
-Expected tool paths in `build.ps1`: `E:\scoop\apps\git\current\usr\bin`, `E:\scoop\apps\mingw\current\bin`, Python at `C:\Users\ayanb\AppData\Local\Programs\Python\Python314`. Change them if yours differ.
+---
 
-## Build
+## Highlights
 
-```powershell
-.\build.ps1              # GUI build (Direct3D 11)
-.\build.ps1 -Console     # console build for debugging
-.\build.ps1 -Clean       # clean rebuild
-```
+| Feature | Windows | Android |
+|---|:---:|:---:|
+| Original SM64 physics, levels, camera, 120 stars | ✅ | ✅ |
+| Native executable / APK (not a wrapper) | ✅ | ✅ |
+| Direct3D 11 renderer | ✅ | — |
+| OpenGL ES 2 renderer (SDL2) | — | ✅ |
+| Native settings window (Tab / F1) | ✅ | — |
+| Full keyboard remapping | ✅ | — |
+| ROM picker on first launch | ✅ | — |
+| Resolution presets + fullscreen toggle | ✅ | — |
+| XInput gamepad + vibration toggle | ✅ | ✅ (SDL gamepad) |
+| Multi-touch virtual stick + action buttons | — | ✅ |
+| 30 FPS pacing, one render per tick | — | ✅ |
+| App-scoped persistent saves | ✅ | ✅ |
 
-Output: `build\us_pc\sm64.us.exe`
+---
 
-## Run
+## Screenshots
 
-```powershell
-& '.\build\us_pc\sm64.us.exe'
-```
+<table>
+  <tr>
+    <td align="center"><b>Windows — title</b><br><img src="docs/windows-title.png" width="420" alt="Windows title screen"></td>
+    <td align="center"><b>Windows — gameplay</b><br><img src="docs/windows-gameplay.png" width="420" alt="Windows gameplay with HUD"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Android — title + touch controls</b><br><img src="docs/android-title.png" width="420" alt="Android title screen"></td>
+    <td align="center"><b>Android — gameplay</b><br><img src="docs/android-gameplay.png" width="420" alt="Android gameplay"></td>
+  </tr>
+</table>
 
-On first launch, if no valid ROM is configured, a window asks you to select your `Super Mario 64 (USA)` ROM. Run from `build\us_pc` so `sm64config.txt` and `sm64_save_file.bin` live beside the exe, or place a ROM path via the settings window.
+<p align="center">
+  <img src="docs/windows-settings.png" width="560" alt="Native Windows settings window">
+  <br><i>Native Win32 settings — ROM path, resolution, fullscreen, vibration, all key bindings.</i>
+</p>
+
+---
+
+## Architecture
+
+<p align="center"><img src="docs/architecture.svg" alt="Architecture diagram" width="100%"></p>
+
+The decompiled game core is unchanged in behavior. Each platform has a thin adapter:
+- **Windows** — `src/pc/gfx/gfx_dxgi.cpp` (D3D11), `src/pc/settings_ui.c` (Win32 UI), `src/pc/ultra_reimplementation.c` (XInput rumble, saves).
+- **Android** — `android/game` (SDL2/GLES2, touch controller, Android saves), `android/project/jni` (NDK build), `android/app` (manifest, Java, launcher icon).
+
+---
 
 ## Controls
 
-| Action | Key |
+<p align="center"><img src="docs/controls.svg" alt="Default controls diagram" width="100%"></p>
+
+### Windows
+
+| Action | Default key |
 |---|---|
-| A / Jump | Space |
-| B / Crouch | Left Shift |
-| START / Pause | Enter |
-| Z | Left Ctrl |
-| R | R |
-| C buttons | Arrow keys |
-| Movement | W / A / S / D |
-| Settings | Tab (or F1) |
+| A / Jump | `Space` |
+| B / Crouch | `Left Shift` |
+| START / Pause | `Enter` |
+| Z | `Left Ctrl` |
+| R | `R` |
+| C buttons | `↑` `↓` `←` `→` |
+| Movement stick | `W` `A` `S` `D` |
+| Settings | `Tab` (or `F1`) |
 
-Click a button in Settings, then press a key to remap it. Changes are saved to `sm64config.txt`.
+Click any binding in Settings, then press a key to remap. Bindings persist in `sm64config.txt`.
 
-## Android (native ARM64 APK)
+### Android
 
-`sm64-port-arm64.apk` is a signed, installable ARM64 APK produced from a native
-NDK build (`libmain.so` + prebuilt SDL2 runtime). It is **not** a wrapper around
-the Windows exe: the game core is compiled by Android NDK 27 for `arm64-v8a`
-and runs under SDL2 with GLES2 on the device.
+| Control | Function |
+|---|---|
+| Left virtual stick | Movement |
+| A | Jump / confirm (double- and triple-jump chains work) |
+| B | Crouch / ground pound / cancel |
+| Z, R | Secondary actions |
+| START button | Pause / menu |
 
-Windows sources under `src/pc/...` are untouched. The Android platform layer
-lives under `android/`:
+Bluetooth/USB gamepads are supported through SDL2 (analog stick, buttons, camera controls, menu navigation).
 
-- `android/game/` — Android-adapted SM64 decomp sources (touch controller,
-  GLES renderer, Android saves) from the open-source
-  `VDavid003/sm64-port-android` layer.
-- `android/project/jni/` — NDK build files, pointing at `android/game` and the
-  asset files already generated in `build/us_pc` by `build.ps1`.
-- `android/skeleton/` — prebuilt SDL2 Java/DEX/resources and ARM64 SDL2 libs.
-- `android/SDL/include/` — SDL2 headers.
+---
 
-### Build
+## Quick start
 
-Prerequisites: JDK 17, Android SDK at `D:\Android\Sdk` (build-tools 35.0.0),
-NDK 27, 7-Zip, and `build/us_pc` generated by the Windows build.
+### Prerequisites
+
+- **Windows 10/11 x64**: Python 3.8+, MinGW-w64 GCC, GNU make, Git for Windows (Unix utilities)
+- **Android build**: JDK 17, Android SDK (build-tools 35.0.0, platform 35), NDK 27, 7-Zip
+- A legally owned **Super Mario 64 (USA)** ROM
+
+Tool paths are configured at the top of `build.ps1` and `build-android.ps1`; edit them to match your machine.
+
+### Build &amp; run
 
 ```powershell
+# Windows — produces build\us_pc\sm64.us.exe
+.\build.ps1
+
+# Android — produces sm64-port-arm64.apk
 .\build-android.ps1
+
+# Install on a connected ARM64 device
+adb install -r .\sm64-port-arm64.apk
 ```
 
-Output: `sm64-port-arm64.apk`. The script signs with a generated
-`android\debug.jks` (password `android`).
+On first Windows launch, the app asks you to point it at your own ROM. Run from `build\us_pc` so
+`sm64config.txt` and `sm64_save_file.bin` stay beside the executable.
 
-### v1.0.1 / v1.0.2 fixes
+Ready-made binaries are on the [Releases page](https://github.com/fanomdev/sm64-port-cross-platform/releases).
 
-v1.0.0 used a prebuilt Java/DEX + resource blob and could crash on launch.
-v1.0.1 rebuilt the DEX/resources from source and added a launcher icon.
-v1.0.2 fixes three further startup blockers found in a real Android 15
-emulator (logcat captured):
+---
 
-- `resources.arsc` must be stored **uncompressed** for targetSdk 35, and
-  resource paths must be preserved when extracting (`7z x`, not `7z e`).
-- Old SDL2 Java code registered broadcast receivers without
-  `RECEIVER_NOT_EXPORTED`, which throws `SecurityException` on Android 14+.
-- SDL window init walked Windows-keycode tables; on Android it now uses an
-  identity scancode map. Also fixed a `stat(path, NULL)` call.
+## Configuration
 
-Emulator verification: app launches, title screen renders, touch START enters
-gameplay, touch controls and audio initialize, no crashes. `build-android.ps1`
-reproduces this build.
+`sm64config.txt` (plain text, edited by the Windows settings UI or by hand):
 
-v1.0.3 fixes phone lag: the Android SDL layer was redrawing each game tick 2–3
-times (`render_multiplier`) at full native resolution. It now draws once and
-paces the loop to SM64's native 30 FPS, halving GPU work. Decompilation itself
-does not change game speed; the slowdown was in the platform layer.
+| Key | Meaning | Default |
+|---|---|---|
+| `fullscreen` | Start in fullscreen | `false` |
+| `window_width` / `window_height` | Startup resolution | `960` / `720` |
+| `vibration` | XInput rumble enabled | `true` |
+| `rom_path` | Path to your own USA ROM | `baserom.us.z64` |
+| `key_a` … `key_stickright` | Remappable key scancodes | native PC layout |
 
-### Testing limitation
+Saves live in `sm64_save_file.bin` (Windows) and the app's scoped storage (Android).
 
-The APK was built and `apksigner verify` passed (v1/v2/v3 schemes). No Android
-device or emulator was attached, so startup, touch input, audio, saves and
-performance **were not tested on a device**. Install with
-`adb install -r sm64-port-arm64.apk` on an ARM64 device to verify.
+---
 
-### Features inherited from the SDL2 Android layer
+## Project structure
 
-- Native ARM64 game core, SDL2 audio and GLES2 renderer.
-- Multi-touch virtual joystick and action buttons (`TOUCH_CONTROLS=1`).
-- SDL2 gamepad/keyboard input, including controller connect/disconnect.
-- Saves in the app's internal storage via SDL Android filesystem calls.
+```text
+sm64-port-cross-platform/
+├── actors/ levels/ data/ src/ lib/ sound/ text/   # shared decompiled game
+├── src/pc/                                        # Windows platform layer
+│   ├── pc_main.c  configfile.*  settings_ui.*
+│   ├── ultra_reimplementation.c                   # saves + XInput rumble
+│   └── gfx/                                       # D3D11 / DXGI / SDL / GL backends
+├── android/
+│   ├── game/                                      # Android-adapted game sources
+│   ├── project/jni/                               # NDK build (arm64-v8a)
+│   ├── app/                                       # manifest, Java, launcher icon
+│   └── SDL/include/                               # SDL2 headers
+├── docs/                                          # banners, diagrams, screenshots
+├── bin/                                           # Windows build shims
+├── build.ps1  build-android.ps1                   # one-command builds
+├── README.md  TEST_REPORT.md
+└── LICENSE.md                                     # upstream decomp license
+```
 
-Not implemented beyond the upstream Android layer: in-game control-position /
-size / opacity editors, a Low/Medium/High/Ultra graphics-preset menu, or
-in-game controller remapping. Those would require additional UI work in the
-Android source set; the Windows settings window does not apply to Android.
+---
+
+## Testing
+
+Full details in [`TEST_REPORT.md`](TEST_REPORT.md).
+
+| Area | Status |
+|---|---|
+| Windows: build, launch, title, gameplay, HUD, movement | ✅ Verified |
+| Windows: Tab settings, key remapping, ROM gate, icon | ✅ Verified |
+| Android: native ARM64 compile + APK signature (v1/v2/v3) | ✅ Verified |
+| Android: startup, title, touch START, touch controls, audio init | ✅ Verified in Android 15 emulator (x86_64 test build) |
+| Android: physical ARM64 device run / FPS | ⚠️ Not tested (no device attached) |
+| Android: all 15 courses / 120 stars | ⚠️ Not tested end-to-end |
+
+**Release history:** [v1.0.0](https://github.com/fanomdev/sm64-port-cross-platform/releases/tag/v1.0.0) ·
+[v1.0.1](https://github.com/fanomdev/sm64-port-cross-platform/releases/tag/v1.0.1) ·
+[v1.0.2](https://github.com/fanomdev/sm64-port-cross-platform/releases/tag/v1.0.2) ·
+[v1.0.3](https://github.com/fanomdev/sm64-port-cross-platform/releases/tag/v1.0.3)
+
+---
+
+## Known limitations
+
+- USA (NTSC) ROM only; other regions were not built or tested.
+- Android graphics presets, in-game control-position/size/opacity editors and controller remapping are not implemented.
+- The Windows build is x64-only; 32-bit is not supported.
+- Direct3D 12 and OpenGL Windows backends are present but untested; D3D11 is the tested default.
+- On-device ARM64 performance and battery life were not measured.
+
+---
+
+## Credits
+
+Built from the reverse-engineered [`sm64-port/sm64-port`](https://github.com/sm64-port/sm64-port) decompilation.
+Android platform layer derived from the open-source
+[`VDavid003/sm64-port-android-base`](https://github.com/VDavid003/sm64-port-android-base) SDL2/GLES work.
+Super Mario 64 and all associated assets are © Nintendo. No Nintendo assets are redistributed here.
