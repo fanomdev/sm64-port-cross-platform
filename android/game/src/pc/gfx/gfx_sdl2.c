@@ -201,6 +201,13 @@ static void gfx_sdl_init(const char *game_name, bool start_in_fullscreen) {
     if (!vsync_enabled)
         puts("Warning: VSync is not enabled or not working. Falling back to timer for synchronization");
 
+#ifdef __ANDROID__
+    // Android has no Windows keycodes; use an identity map so SDL scancodes
+    // pass through safely. The desktop tables below are not applicable here.
+    for (size_t i = 0; i < sizeof(inverted_scancode_table) / sizeof(inverted_scancode_table[0]); i++) {
+        inverted_scancode_table[i] = i;
+    }
+#else
     for (size_t i = 0; i < sizeof(windows_scancode_table) / sizeof(SDL_Scancode); i++) {
         inverted_scancode_table[windows_scancode_table[i]] = i;
     }
@@ -213,6 +220,7 @@ static void gfx_sdl_init(const char *game_name, bool start_in_fullscreen) {
         inverted_scancode_table[scancode_rmapping_extended[i][0]] = inverted_scancode_table[scancode_rmapping_extended[i][1]];
         inverted_scancode_table[scancode_rmapping_extended[i][1]] += 0x100;
     }
+#endif
 }
 
 static void gfx_sdl_set_fullscreen_changed_callback(void (*on_fullscreen_changed)(bool is_now_fullscreen)) {

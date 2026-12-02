@@ -51,6 +51,22 @@ remapping were verified on the Windows executable.
 | 27 | Rebuilt APK | PASS | 6,689,688 bytes, only `arm64-v8a` native libs, zipalign 16384, apksigner v1/v2/v3 verified |
 | 28 | On-device startup after fix | NOT TESTED (user reported v1.0.0 crash; needs retest) |
 
-Remaining risks: 64-bit-only Windows build; Android build verified only by
-compiler + signer, not on hardware; touch-control customization, graphics
-presets and in-game gamepad remapping are not implemented.
+### v1.0.2 — emulator-verified crash fixes
+
+Installed an x86_64 test build in a local Android 15 emulator (WHPX) and
+captured logcat. Fixed three real startup blockers:
+
+| # | Bug | Root cause | Fix |
+|---|-----|-----------|-----|
+| 29 | APK would not install / no icon | `resources.arsc` was compressed by 7-Zip, illegal for targetSdk 35; `7z e` also flattened `res/mipmap-*/ic_launcher.png` to one file | store `resources.arsc` uncompressed; use `7z x` to keep resource paths |
+| 30 | Instant Java crash on launch | Old SDL2 `HIDDeviceManager` called `registerReceiver()` without `RECEIVER_EXPORTED/NOT_EXPORTED`, illegal on Android 14+ | pass `Context.RECEIVER_NOT_EXPORTED` on API 33+ (USB + Bluetooth receivers) |
+| 31 | Native SIGSEGV in `gfx_init` | Android SDL window init walked Windows-keycode tables; also `stat(userdir, NULL)` | identity scancode map on Android; pass a real `struct stat` |
+
+Verified in emulator after fixes: app launches, title screen renders, touch
+START button enters gameplay, touch controls overlay visible, audio players
+initialize, no FATAL/SIGSEGV in logcat. Screenshots:
+`android-emulator-shot.png`, `android-emulator-shot2.png`.
+
+Remaining risks: ARM64 build is compile+signature verified; on-device ARM64
+run still unverified. Touch-control customization, graphics presets and
+in-game gamepad remapping are not implemented.

@@ -35,6 +35,12 @@ android/sm64-unsigned.apk
 android/sm64-aligned.apk
 android/fixed-unsigned.apk
 android/fixed-aligned.apk
+android/apk-x86/
+android/x86-unsigned.apk
+android/x86-aligned.apk
+sm64-test-x86_64.apk
+sm64-test-x86_64.apk.idsig
+finish.ps1
 release/win-stage/
 sm64-port-arm64.apk
 SM64-Windows-Release.zip

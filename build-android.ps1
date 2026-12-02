@@ -44,7 +44,7 @@ Write-Host 'Assembling APK...'
 $stage = Join-Path $root 'android\apk'
 if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'lib\arm64-v8a') | Out-Null
-& 'E:\scoop\shims\7z.exe' e (Join-Path $b 'resources.apk') "-o$stage" -y | Out-Null
+& 'E:\scoop\shims\7z.exe' x (Join-Path $b 'resources.apk') "-o$stage" -y | Out-Null
 Copy-Item -LiteralPath (Join-Path $b 'dex\classes.dex') -Destination $stage -Force
 Copy-Item -LiteralPath (Join-Path $project 'libs\arm64-v8a\libmain.so') -Destination (Join-Path $stage 'lib\arm64-v8a') -Force
 Copy-Item -LiteralPath (Join-Path $root 'android\skeleton\lib\arm64-v8a\libSDL2.so'), `
@@ -53,7 +53,10 @@ Copy-Item -LiteralPath (Join-Path $root 'android\skeleton\lib\arm64-v8a\libSDL2.
 $unsigned = Join-Path $root 'android\sm64-unsigned.apk'
 $aligned = Join-Path $root 'android\sm64-aligned.apk'
 if (Test-Path -LiteralPath $unsigned) { Remove-Item -LiteralPath $unsigned -Force }
-& 'E:\scoop\shims\7z.exe' a -tzip $unsigned "$stage\*" -mx=9 | Out-Null
+# Android 30+ requires resources.arsc to be STORED (uncompressed) and 4-byte aligned.
+# 7-Zip's default compression would make the package fail to install / crash on launch.
+& 'E:\scoop\shims\7z.exe' a -tzip -mx=9 $unsigned "$stage\*" -xr!resources.arsc | Out-Null
+& 'E:\scoop\shims\7z.exe' a -tzip -mx=0 $unsigned (Join-Path $stage 'resources.arsc') | Out-Null
 & (Join-Path $bt 'zipalign.exe') -f -p 16384 $unsigned $aligned | Out-Null
 
 $keystore = Join-Path $root 'android\debug.jks'

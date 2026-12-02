@@ -179,7 +179,8 @@ bool fs_sys_copy_file(const char *oldname, const char *newname) {
 void move_save_to_new_dir() {
     char userdir[256];
     snprintf(userdir, sizeof(userdir), "%s/user", SDL_AndroidGetExternalStoragePath());
-    if (stat(userdir, NULL) == -1) {
+    struct stat st;
+    if (stat(userdir, &st) == -1) {
         mkdir(userdir, 0770);
     }
     char original_loc[256];
