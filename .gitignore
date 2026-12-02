@@ -41,6 +41,7 @@ android/x86-unsigned.apk
 android/x86-aligned.apk
 sm64-test-x86_64.apk
 sm64-test-x86_64.apk.idsig
+*.apk.idsig
 finish.ps1
 release/win-stage/
 sm64-port-arm64.apk
